@@ -7,14 +7,14 @@
 - **バックエンド**: Node.js + Express.js
 - **フロントエンド**: React.js + Material-UI
 - **データベース**: SQLite
-- **AI**: OpenAI GPT-3.5 API
+- **AI**: Anthropic Claude Sonnet 4.5 API
 - **コンテナ化**: Docker, Docker Compose
 
 ## 起動方法
 
 ### 前提条件
 - Docker & Docker Compose
-- OpenAI API キー
+- Anthropic API キー
 
 ### クイックスタート
 
@@ -24,10 +24,10 @@ git clone https://github.com/te-adachi-dev/math-learning-app.git
 cd math-learning-app
 
 # 2. .envファイルの作成
-# math-learning-app直下に、「.env」というファイルを作成し、OpenAI APIキーを設定する
-#OPENAI_API_KEY=<ここにAPIキーを入力してください　例：sk-xxxxxxx >　
+# math-learning-app直下に、「.env」というファイルを作成し、Anthropic APIキーを設定する
+#ANTHROPIC_API_KEY=<ここにAPIキーを入力してください　例：sk-ant-xxxxxxx >
 #次のように記述します
-OPENAI_API_KEY=sk-xxxxxxx
+ANTHROPIC_API_KEY=sk-ant-xxxxxxx
 
 # 3. アプリケーションの起動
 #起動直後に　検出されたホストIPアドレス: <IPアドレス　例：192.xxx.xxx.xxx>　というログが表示されます。これがアクセス先となります。
@@ -38,7 +38,7 @@ OPENAI_API_KEY=sk-xxxxxxx
 
 ## 環境変数設定
 
-- `OPENAI_API_KEY`: OpenAI APIキー（必須）　→　上記の通り手入力が必要です。
+- `ANTHROPIC_API_KEY`: Anthropic APIキー（必須）　→　上記の通り手入力が必要です。
 - `REACT_APP_API_URL`: バックエンドAPIのURL（デフォルト: http://localhost:3001/api）　→　自動で書き込まれます。
 
 ## ディレクトリ構造

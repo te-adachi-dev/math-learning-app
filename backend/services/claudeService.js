@@ -1,11 +1,11 @@
-const { OpenAI } = require('openai');
+const Anthropic = require('@anthropic-ai/sdk');
 
-// OpenAI APIの初期化
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY
+// Anthropic APIの初期化
+const anthropic = new Anthropic({
+  apiKey: process.env.ANTHROPIC_API_KEY
 });
 
-class GPTService {
+class ClaudeService {
   // 学年別の単元内容を正確に定義
   static getGradeUnitMapping() {
     return {
@@ -22,13 +22,13 @@ class GPTService {
   static isUnitAppropriateForGrade(unitName, grade) {
     const gradeUnits = this.getGradeUnitMapping();
     const appropriateGrades = [];
-    
+
     for (const [g, units] of Object.entries(gradeUnits)) {
       if (units.some(u => u === unitName)) {
         appropriateGrades.push(parseInt(g));
       }
     }
-    
+
     if (appropriateGrades.length === 0) return true; // 単元が見つからない場合は許可
     return appropriateGrades.includes(grade);
   }
@@ -87,7 +87,7 @@ class GPTService {
         '資料の調べ方': '平均値、最頻値、度数分布表'
       }
     };
-    
+
     return examples[grade]?.[unitName] || '学年に適した身近な例を使った問題';
   }
 
@@ -101,11 +101,11 @@ class GPTService {
       5: '数字は10万まで、小数の筆算、通分が必要な分数、基本的な割合',
       6: '数字は100万まで、複雑な分数計算、文字式、比例関係'
     };
-    
+
     return guidelines[grade] || '学年に適した範囲の数字と概念を使用';
   }
 
-  // 単元情報からGPTに問題生成を依頼
+  // 単元情報からClaudeに問題生成を依頼
   static async generateProblem(unit, grade, isAdvanced = false) {
     try {
       // 学年チェック
@@ -118,110 +118,150 @@ class GPTService {
       // ①図形問題の場合はSVGを生成
       const SVGGeometryService = require('./svgGeometryService');
       const geometryProblem = SVGGeometryService.generateGeometryProblem(grade, unit.name);
-      
+
       if (geometryProblem) {
         console.log(`SVG図形問題を生成: ${unit.name}`);
         return geometryProblem;
       }
-      
+
       const difficulty = isAdvanced ? '応用問題' : '基本問題';
       const examples = this.getGradeAppropriateExamples(grade, unit.name);
       const guidelines = this.getGradeGuidelines(grade);
-      
+
       // ランダムシードを追加
       const randomSeed = Math.random();
-      
+
       console.log(`問題生成開始: ${unit.name}, 学年: ${grade}, 難易度: ${difficulty}`);
-      
-      const prompt = `
-あなたは小学${grade}年生向けの算数教師です。
-以下の単元に関する${difficulty}を1つだけ作成してください。
 
-単元名: ${unit.name}
-単元内容: ${unit.description}
-学年: ${grade}年生
-ランダムシード: ${randomSeed}
+      // Claude向けに最適化されたXML形式のプロンプト
+      const userPrompt = `
+<task>
+小学${grade}年生向けの算数${difficulty}を1つ作成してください。
+</task>
 
-【重要】小学${grade}年生レベルの制約:
-${guidelines}
+<unit_info>
+<unit_name>${unit.name}</unit_name>
+<unit_description>${unit.description}</unit_description>
+<grade>${grade}年生</grade>
+<random_seed>${randomSeed}</random_seed>
+</unit_info>
 
-この単元の適切な例: ${examples}
+<grade_constraints>
+<level>小学${grade}年生レベル</level>
+<guideline>${guidelines}</guideline>
+<appropriate_examples>${examples}</appropriate_examples>
+</grade_constraints>
 
-【特に重要な注意事項】
-${unit.name.includes('合同') ? 
-`- 合同な図形とは、形も大きさも完全に同じ図形のことです
+<special_notes>
+${unit.name.includes('合同') ?
+`<congruence_note>
+- 合同な図形とは、形も大きさも完全に同じ図形のことです
 - 大きさが違えば合同ではありません
-- 向きが違っても、形と大きさが同じなら合同です` : ''}
-${unit.name.includes('小数') && grade <= 2 ? 
-`- ${grade}年生はまだ小数を習っていません
-- 整数のみを使用してください` : ''}
-${unit.name.includes('分数') && grade <= 2 ? 
-`- ${grade}年生はまだ分数を習っていません
-- 整数のみを使用してください` : ''}
+- 向きが違っても、形と大きさが同じなら合同です
+</congruence_note>` : ''}
+${unit.name.includes('小数') && grade <= 2 ?
+`<decimal_note>
+- ${grade}年生はまだ小数を習っていません
+- 整数のみを使用してください
+</decimal_note>` : ''}
+${unit.name.includes('分数') && grade <= 2 ?
+`<fraction_note>
+- ${grade}年生はまだ分数を習っていません
+- 整数のみを使用してください
+</fraction_note>` : ''}
+</special_notes>
 
-問題作成の絶対条件:
+<strict_requirements>
 1. 小学${grade}年生が理解できる範囲の数字と概念のみ使用
-2. 身近で具体的な題材を使用（おかし、文房具、動物、スポーツなど）
-3. 会社の売上、株式、複雑な金融概念は絶対に使用しない
+2. 身近で具体的な題材を使用（おかし、文房具、動物、スポーツ、遊びなど）
+3. 会社の売上、株式、複雑な金融概念、ビジネス用語は絶対に使用しない
 4. 問題文には計算に必要な情報をすべて明示
 5. 一意の答えが導き出せる問題
 6. 単位の表記は一貫して正確（円、個、本、枚など）
-7. ${isAdvanced ? '学年レベルより少し難しいが、解ける程度' : '学年の標準的なレベル'}
+7. ${isAdvanced ? '学年レベルより少し難しいが、小学生が解ける程度' : '学年の標準的なレベル'}
 8. 毎回異なる数値や題材を使用し、前回と同じ問題は作らない
 9. 問題と答えが論理的に整合している
+10. 子どもの日常生活に関連した親しみやすい題材を選ぶ
+</strict_requirements>
 
-次の形式で返してください:
+<output_format>
+次のJSON形式で返してください:
 {
   "problem": "小学${grade}年生に適した具体的で身近な問題文",
   "answer": "明確な答え（単位付き）",
   "explanation": "小学生にもわかる解法の手順"
-}`;
+}
+</output_format>`;
 
-      // レスポンス生成（temperatureを上げてランダム性を増加）
-      const completion = await openai.chat.completions.create({
-        model: 'gpt-3.5-turbo',
+      const systemPrompt = `あなたは小学校の優しく、わかりやすい算数の先生です。
+
+あなたの役割:
+- 小学${grade}年生のレベルに完全に適合した算数問題を作成する
+- 学年に応じた数学概念のみを使用し、その学年でまだ習っていない概念は絶対に使用しない
+- 子どもたちが親しみやすい身近な題材のみを使用する
+- 会社の売上、株式、ビジネス、金融などの複雑な概念は一切使用しない
+- 子どもの日常生活や学校生活に関連した題材を選ぶ
+
+あなたが避けるべきこと:
+- 大人向けの題材（ビジネス、金融、政治、経済など）
+- その学年で習っていない数学概念
+- 複雑すぎる数字や計算
+- 抽象的で理解しにくい題材
+
+あなたが使うべき題材の例:
+- おかし、くだもの、おもちゃ
+- 学校、クラスメイト、先生
+- スポーツ、遊び、ゲーム
+- 動物、植物、自然
+- 家族、友達との日常`;
+
+      // Claudeレスポンス生成
+      const message = await anthropic.messages.create({
+        model: 'claude-sonnet-4-5-20250929',
+        max_tokens: 1024,
+        temperature: 0.8, // ランダム性を保持
+        system: systemPrompt,
         messages: [
-          { 
-            role: 'system', 
-            content: `小学校の算数教師として、小学${grade}年生のレベルに完全に適合した問題を作成します。学年に応じた数学概念のみを使用し、その学年でまだ習っていない概念は絶対に使用しません。会社の売上や株式などの複雑な概念は一切使用せず、子どもたちが親しみやすい身近な題材のみを使用します。` 
-          },
-          { role: 'user', content: prompt }
-        ],
-        temperature: 0.8, // ランダム性を増加
+          {
+            role: 'user',
+            content: userPrompt
+          }
+        ]
       });
 
-      const responseText = completion.choices[0].message.content;
+      const responseText = message.content[0].text;
       console.log(`問題生成レスポンス: ${responseText}`);
-      
+
       try {
         const jsonMatch = responseText.match(/({[\s\S]*})/);
         if (jsonMatch) {
           const problemData = JSON.parse(jsonMatch[0]);
-          
+
           // 問題が不適切でないかチェック
           const problemText = problemData.problem;
           const inappropriateKeywords = [
             '兆', '億', '株', '会社', '売上', '利益', '配当', '投資', '金融',
-            '企業', '経済', '市場', 'ビジネス', '株式', '証券', 'ドル', '$'
+            '企業', '経済', '市場', 'ビジネス', '株式', '証券', 'ドル', '$',
+            '社長', '部長', '従業員', '顧客', '取引', '契約', '資本'
           ];
-          
+
           // 学年別の不適切なキーワード
           if (grade <= 2) {
             inappropriateKeywords.push('小数', '0.', '分数', '/', '％', 'パーセント');
           }
           if (grade <= 4) {
-            inappropriateKeywords.push('合同', '相似', 'π', '円周率');
+            inappropriateKeywords.push('π', '円周率');
           }
-          
-          const hasInappropriateContent = inappropriateKeywords.some(keyword => 
+
+          const hasInappropriateContent = inappropriateKeywords.some(keyword =>
             problemText.includes(keyword)
           );
-          
+
           if (hasInappropriateContent) {
             console.log('不適切な内容が含まれています。学年相応の問題を生成します。');
             return this.generateFallbackProblem(unit, grade, isAdvanced);
           }
-          
+
           return {
             problem: problemData.problem,
             answer: problemData.answer,
@@ -402,51 +442,69 @@ ${unit.name.includes('分数') && grade <= 2 ?
   static async evaluateAnswer(problem, userAnswer, correctAnswer, unit, grade) {
     try {
       console.log(`回答評価開始: 問題="${problem}", ユーザー回答="${userAnswer}", 正解="${correctAnswer}"`);
-      
-      const prompt = `
+
+      const userPrompt = `
+<task>
 小学${grade}年生の算数の問題の回答を評価してください。
+</task>
 
-単元名: ${unit.name}
-単元内容: ${unit.description}
+<unit_info>
+<unit_name>${unit.name}</unit_name>
+<unit_description>${unit.description}</unit_description>
+</unit_info>
 
-問題: ${problem}
-正解: ${correctAnswer}
-生徒の回答: ${userAnswer}
+<problem_data>
+<problem>${problem}</problem>
+<correct_answer>${correctAnswer}</correct_answer>
+<student_answer>${userAnswer}</student_answer>
+</problem_data>
 
-評価の条件:
+<evaluation_criteria>
 1. 小学${grade}年生のレベルに合わせて優しく評価してください
 2. 答えの数値が正しければ、表記の違い（ひらがな・カタカナ・漢字）は許容してください
 3. 単位の表記の小さな違い（cm・センチメートル・㎝など）は許容してください
 4. 生徒の回答が数学的に等価であれば正解としてください
 5. 説明は小学生にわかりやすい言葉で行ってください
 6. 正解の場合は褒め、不正解の場合は励ましてください
+</evaluation_criteria>
 
+<output_format>
 生徒の回答が正解かどうかを判断し、その理由をJSON形式で返してください:
 {
   "isCorrect": true または false,
   "explanation": "小学${grade}年生にもわかる優しい説明"
-}`;
-  
-      const completion = await openai.chat.completions.create({
-        model: 'gpt-3.5-turbo',
-        messages: [
-          { 
-            role: 'system', 
-            content: `小学${grade}年生の優しい算数の先生として、子どもたちの努力を認めながら正確で温かい評価を行います。間違いがあっても励ましの言葉を含め、正解の場合はしっかり褒めます。` 
-          },
-          { role: 'user', content: prompt }
-        ],
+}
+</output_format>`;
+
+      const systemPrompt = `あなたは小学${grade}年生の優しい算数の先生です。
+
+あなたの役割:
+- 子どもたちの努力を認めながら正確で温かい評価を行う
+- 間違いがあっても励ましの言葉を含める
+- 正解の場合はしっかり褒める
+- 小学生にわかりやすい言葉で説明する`;
+
+      const message = await anthropic.messages.create({
+        model: 'claude-sonnet-4-5-20250929',
+        max_tokens: 512,
         temperature: 0.2,
+        system: systemPrompt,
+        messages: [
+          {
+            role: 'user',
+            content: userPrompt
+          }
+        ]
       });
 
-      const responseText = completion.choices[0].message.content;
+      const responseText = message.content[0].text;
       console.log(`回答評価レスポンス: ${responseText}`);
-      
+
       try {
         const jsonMatch = responseText.match(/({[\s\S]*})/);
         if (jsonMatch) {
           const evaluationData = JSON.parse(jsonMatch[0]);
-          
+
           return {
             isCorrect: evaluationData.isCorrect,
             explanation: evaluationData.explanation
@@ -457,14 +515,14 @@ ${unit.name.includes('分数') && grade <= 2 ?
       } catch (jsonError) {
         console.error('JSON解析エラー:', jsonError);
         // フォールバック評価
-        const isCorrectGuess = responseText.toLowerCase().includes('correct') || 
+        const isCorrectGuess = responseText.toLowerCase().includes('correct') ||
                               responseText.includes('正解') ||
                               responseText.includes('せいかい');
-        
+
         return {
           isCorrect: isCorrectGuess,
-          explanation: isCorrectGuess ? 
-            'よくできました！正解です。' : 
+          explanation: isCorrectGuess ?
+            'よくできました！正解です。' :
             'おしい！もう一度考えてみましょう。'
         };
       }
@@ -476,42 +534,57 @@ ${unit.name.includes('分数') && grade <= 2 ?
       };
     }
   }
-  
+
   // チャット応答を生成
   static async generateChatResponse(message, userData, unitData) {
     try {
-      const prompt = `
+      const userPrompt = `
+<task>
 小学${userData.grade}年生の生徒とのチャットです。生徒のメッセージに応答してください。
+</task>
 
-生徒の学年: ${userData.grade}年生
-取り組んでいる単元: ${unitData ? unitData.name : '未選択'}
-単元内容: ${unitData ? unitData.description : ''}
+<student_info>
+<grade>${userData.grade}年生</grade>
+<current_unit>${unitData ? unitData.name : '未選択'}</current_unit>
+<unit_description>${unitData ? unitData.description : ''}</unit_description>
+</student_info>
 
-生徒のメッセージ: ${message}
+<student_message>
+${message}
+</student_message>
 
-応答の条件:
+<response_guidelines>
 1. 小学${userData.grade}年生にわかりやすい言葉で、短く簡潔に説明してください
 2. 専門用語を使う場合は、必ず子どもでもわかる言葉で説明を加えてください
 3. 算数の概念は具体例を用いて説明してください
 4. 励ましや前向きな言葉を含めてください
 5. 質問に対しては正確で明確な回答を心がけてください
 6. 年齢に不適切な内容（株式、複雑な金融など）は避けてください
-7. その学年でまだ習っていない概念は使わないでください`;
+7. その学年でまだ習っていない概念は使わないでください
+</response_guidelines>`;
 
-      const completion = await openai.chat.completions.create({
-        model: 'gpt-3.5-turbo',
-        messages: [
-          { 
-            role: 'system', 
-            content: `親しみやすく、わかりやすく、かつ教育的な小学校の算数教師として応答します。小学${userData.grade}年生のレベルに合わせて、子どもの学習意欲を高め、算数の楽しさを伝えることを心がけます。複雑すぎる概念や年齢に不適切な内容は避けます。` 
-          },
-          { role: 'user', content: prompt }
-        ],
+      const systemPrompt = `あなたは親しみやすく、わかりやすく、かつ教育的な小学校の算数教師です。
+
+あなたの役割:
+- 小学${userData.grade}年生のレベルに合わせて応答する
+- 子どもの学習意欲を高める
+- 算数の楽しさを伝える
+- 複雑すぎる概念や年齢に不適切な内容は避ける`;
+
+      const message_response = await anthropic.messages.create({
+        model: 'claude-sonnet-4-5-20250929',
+        max_tokens: 300,
         temperature: 0.6,
-        max_tokens: 200
+        system: systemPrompt,
+        messages: [
+          {
+            role: 'user',
+            content: userPrompt
+          }
+        ]
       });
 
-      return completion.choices[0].message.content;
+      return message_response.content[0].text;
     } catch (error) {
       console.error('チャット応答生成エラー:', error);
       return 'ごめんなさい、うまく返事ができませんでした。もう一度話しかけてみてね。';
@@ -519,4 +592,4 @@ ${unit.name.includes('分数') && grade <= 2 ?
   }
 }
 
-module.exports = GPTService;
+module.exports = ClaudeService;

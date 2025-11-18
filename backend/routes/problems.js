@@ -3,7 +3,7 @@ const { body, validationResult } = require('express-validator');
 const Unit = require('../models/Unit');
 const User = require('../models/User');
 const Problem = require('../models/Problem');
-const GPTService = require('../services/gptService');
+const ClaudeService = require('../services/claudeService');
 
 const router = express.Router();
 
@@ -33,12 +33,12 @@ router.get('/generate/:unitId', async (req, res) => {
     }
     
     // å­¦å¹´ã¨ååã®æ´åæ§ãã§ãã¯
-    if (!GPTService.isUnitAppropriateForGrade(unit.name, user.grade)) {
+    if (!ClaudeService.isUnitAppropriateForGrade(unit.name, user.grade)) {
       console.warn(`è­¦å: ${unit.name}ã¯${user.grade}å¹´çã«ã¯ä¸é©åãªååã§ã`);
     }
     
     // GPTã§åé¡ãçæ
-    const problemData = await GPTService.generateProblem(unit, user.grade, isAdvanced);
+    const problemData = await ClaudeService.generateProblem(unit, user.grade, isAdvanced);
     
     return res.json({ 
       success: true, 
@@ -88,7 +88,7 @@ router.post('/evaluate',
         });
       }
       
-      const evaluation = await GPTService.evaluateAnswer(
+      const evaluation = await ClaudeService.evaluateAnswer(
         problem, 
         userAnswer, 
         correctAnswer, 
@@ -162,7 +162,7 @@ router.post('/chat',
       }
       
       // GPTã§ãã£ããå¿ç­ãçæ
-      const response = await GPTService.generateChatResponse(message, user, unit);
+      const response = await ClaudeService.generateChatResponse(message, user, unit);
       
       return res.json({ 
         success: true, 
