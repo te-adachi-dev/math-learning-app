@@ -1,0 +1,237 @@
+<mxfile host="app.diagrams.net" modified="2026-02-04T00:00:00.000Z" agent="Claude" version="21.0.0">
+  <diagram id="math-app-architecture" name="モジュール構成図">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- タイトル -->
+        <mxCell id="title" value="算数学習アプリ - モジュール構成図" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=24;fontStyle=1;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="400" y="20" width="400" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- ユーザー -->
+        <mxCell id="user" value="👤 ユーザー&#xa;（小学生）" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="80" y="200" width="60" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- フロントエンド領域 -->
+        <mxCell id="frontend-area" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1f5fe;strokeColor=#03a9f4;strokeWidth=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="180" y="80" width="380" height="420" as="geometry" />
+        </mxCell>
+        <mxCell id="frontend-label" value="🖥️ フロントエンド (React)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;fontStyle=1;fontColor=#0277bd;" vertex="1" parent="1">
+          <mxGeometry x="220" y="90" width="300" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- App.js -->
+        <mxCell id="app" value="App.js&#xa;━━━━━━━━━━&#xa;• ルーティング定義&#xa;• テーマ設定&#xa;• 認証状態管理" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff3e0;strokeColor=#ff9800;fontSize=11;align=center;" vertex="1" parent="1">
+          <mxGeometry x="290" y="130" width="140" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- コンポーネント群 -->
+        <mxCell id="components-group" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9e9e9e;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="200" y="230" width="340" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="components-label" value="📦 Components" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="210" y="235" width="120" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- Login -->
+        <mxCell id="login" value="Login.js&#xa;━━━━━━&#xa;ユーザー登録&#xa;学年選択" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#c8e6c9;strokeColor=#43a047;fontSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="210" y="260" width="100" height="65" as="geometry" />
+        </mxCell>
+
+        <!-- UnitList -->
+        <mxCell id="unitlist" value="UnitList.js&#xa;━━━━━━&#xa;単元一覧表示&#xa;学年タブ&#xa;進捗バー" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#c8e6c9;strokeColor=#43a047;fontSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="320" y="260" width="100" height="65" as="geometry" />
+        </mxCell>
+
+        <!-- ProblemSolver -->
+        <mxCell id="problemsolver" value="ProblemSolver.js&#xa;━━━━━━━━━&#xa;問題表示/解答入力&#xa;AI評価結果表示&#xa;チャット機能" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#c8e6c9;strokeColor=#43a047;fontSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="430" y="260" width="100" height="65" as="geometry" />
+        </mxCell>
+
+        <!-- History -->
+        <mxCell id="history" value="History.js&#xa;━━━━━━&#xa;回答履歴表示&#xa;SVG図形表示" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#c8e6c9;strokeColor=#43a047;fontSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="210" y="335" width="100" height="65" as="geometry" />
+        </mxCell>
+
+        <!-- PrepareStudy -->
+        <mxCell id="prepare" value="PrepareStudy.js&#xa;━━━━━━━━&#xa;勉強準備&#xa;ステッパー" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#c8e6c9;strokeColor=#43a047;fontSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="320" y="335" width="100" height="65" as="geometry" />
+        </mxCell>
+
+        <!-- Header/Footer -->
+        <mxCell id="header" value="AppHeader.js&#xa;AppFooter.js&#xa;━━━━━━━━&#xa;ナビ/フッター" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#c8e6c9;strokeColor=#43a047;fontSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="430" y="335" width="100" height="65" as="geometry" />
+        </mxCell>
+
+        <!-- API Service -->
+        <mxCell id="api-service" value="services/api.js&#xa;━━━━━━━━━━━&#xa;• authAPI（認証）&#xa;• unitsAPI（単元）&#xa;• problemsAPI（問題）&#xa;&#xa;Axiosインターセプター" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe0b2;strokeColor=#ff9800;fontSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="280" y="420" width="160" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- バックエンド領域 -->
+        <mxCell id="backend-area" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e5f5;strokeColor=#9c27b0;strokeWidth=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="620" y="80" width="400" height="420" as="geometry" />
+        </mxCell>
+        <mxCell id="backend-label" value="⚙️ バックエンド (Node.js/Express)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;fontStyle=1;fontColor=#7b1fa2;" vertex="1" parent="1">
+          <mxGeometry x="660" y="90" width="320" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- server.js -->
+        <mxCell id="server" value="server.js&#xa;━━━━━━━━━━&#xa;• Express設定&#xa;• ルートマウント&#xa;• CORS/JSON" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff3e0;strokeColor=#ff9800;fontSize=11;align=center;" vertex="1" parent="1">
+          <mxGeometry x="750" y="130" width="140" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- Routes -->
+        <mxCell id="routes-group" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9e9e9e;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="640" y="220" width="360" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="routes-label" value="📡 Routes (APIエンドポイント)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="650" y="225" width="180" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="auth-route" value="auth.js&#xa;━━━━&#xa;/api/auth/*&#xa;register&#xa;getUser" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1bee7;strokeColor=#8e24aa;fontSize=9;align=center;" vertex="1" parent="1">
+          <mxGeometry x="650" y="250" width="100" height="45" as="geometry" />
+        </mxCell>
+
+        <mxCell id="units-route" value="units.js&#xa;━━━━━&#xa;/api/units/*&#xa;getAll, getById&#xa;comprehension" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1bee7;strokeColor=#8e24aa;fontSize=9;align=center;" vertex="1" parent="1">
+          <mxGeometry x="760" y="250" width="110" height="45" as="geometry" />
+        </mxCell>
+
+        <mxCell id="problems-route" value="problems.js&#xa;━━━━━━━&#xa;/api/problems/*&#xa;generate, evaluate&#xa;chat, history" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1bee7;strokeColor=#8e24aa;fontSize=9;align=center;" vertex="1" parent="1">
+          <mxGeometry x="880" y="250" width="110" height="45" as="geometry" />
+        </mxCell>
+
+        <!-- Models -->
+        <mxCell id="models-group" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9e9e9e;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="640" y="310" width="170" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="models-label" value="💾 Models (データ層)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="650" y="315" width="150" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="user-model" value="User.js&#xa;ユーザー管理&#xa;理解度更新" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#bbdefb;strokeColor=#1976d2;fontSize=9;align=center;" vertex="1" parent="1">
+          <mxGeometry x="650" y="340" width="70" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="unit-model" value="Unit.js&#xa;単元管理" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#bbdefb;strokeColor=#1976d2;fontSize=9;align=center;" vertex="1" parent="1">
+          <mxGeometry x="650" y="340" width="70" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="problem-model" value="Problem.js&#xa;履歴保存&#xa;正答率計算" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#bbdefb;strokeColor=#1976d2;fontSize=9;align=center;" vertex="1" parent="1">
+          <mxGeometry x="730" y="340" width="70" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Services -->
+        <mxCell id="services-group" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9e9e9e;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="830" y="310" width="180" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="services-label" value="🧠 Services (ビジネスロジック)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="840" y="315" width="160" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="gpt-service" value="gptService.js&#xa;━━━━━━━━&#xa;AI問題生成&#xa;解答評価&#xa;チャット応答" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffcdd2;strokeColor=#e53935;fontSize=9;align=center;" vertex="1" parent="1">
+          <mxGeometry x="840" y="340" width="80" height="65" as="geometry" />
+        </mxCell>
+
+        <mxCell id="svg-service" value="svgGeometry&#xa;Service.js&#xa;━━━━━━━━&#xa;SVG図形生成&#xa;学年別問題" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffcdd2;strokeColor=#e53935;fontSize=9;align=center;" vertex="1" parent="1">
+          <mxGeometry x="925" y="340" width="80" height="65" as="geometry" />
+        </mxCell>
+
+        <!-- Database -->
+        <mxCell id="database" value="🗄️ SQLite&#xa;(math_app.db)&#xa;━━━━━━━━━━&#xa;users&#xa;units&#xa;problem_history&#xa;comprehension" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#b2dfdb;strokeColor=#00897b;fontSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="660" y="430" width="100" height="110" as="geometry" />
+        </mxCell>
+
+        <!-- OpenAI -->
+        <mxCell id="openai" value="☁️ OpenAI API&#xa;(GPT-3.5-turbo)&#xa;━━━━━━━━━━&#xa;問題生成&#xa;解答評価&#xa;チャット" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fce4ec;strokeColor=#c2185b;fontSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="870" y="430" width="130" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- 矢印（接続線） -->
+        <!-- ユーザー → フロントエンド -->
+        <mxCell id="arrow1" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#1976d2;" edge="1" parent="1" source="user" target="frontend-area">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- App → Components -->
+        <mxCell id="arrow2" style="endArrow=classic;html=1;strokeWidth=1;strokeColor=#666666;" edge="1" parent="1" source="app" target="components-group">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Components → API Service -->
+        <mxCell id="arrow3" style="endArrow=classic;html=1;strokeWidth=1;strokeColor=#666666;" edge="1" parent="1" source="components-group" target="api-service">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- API Service → バックエンド -->
+        <mxCell id="arrow4" value="HTTP" style="endArrow=classic;startArrow=classic;html=1;strokeWidth=2;strokeColor=#ff5722;" edge="1" parent="1" source="api-service" target="server">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Server → Routes -->
+        <mxCell id="arrow5" style="endArrow=classic;html=1;strokeWidth=1;strokeColor=#666666;" edge="1" parent="1" source="server" target="routes-group">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Routes → Models -->
+        <mxCell id="arrow6" style="endArrow=classic;html=1;strokeWidth=1;strokeColor=#666666;" edge="1" parent="1" source="routes-group" target="models-group">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Routes → Services -->
+        <mxCell id="arrow7" style="endArrow=classic;html=1;strokeWidth=1;strokeColor=#666666;" edge="1" parent="1" source="routes-group" target="services-group">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Models → Database -->
+        <mxCell id="arrow8" style="endArrow=classic;startArrow=classic;html=1;strokeWidth=1;strokeColor=#00897b;" edge="1" parent="1" source="models-group" target="database">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Services → OpenAI -->
+        <mxCell id="arrow9" style="endArrow=classic;startArrow=classic;html=1;strokeWidth=1;strokeColor=#c2185b;" edge="1" parent="1" source="services-group" target="openai">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 凡例 -->
+        <mxCell id="legend-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fafafa;strokeColor=#bdbdbd;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="80" width="180" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-title" value="📋 凡例" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="85" width="100" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="legend1" value="UIコンポーネント" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#c8e6c9;strokeColor=#43a047;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1070" y="110" width="100" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="legend2" value="APIルート" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1bee7;strokeColor=#8e24aa;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1070" y="140" width="100" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="legend3" value="データモデル" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#bbdefb;strokeColor=#1976d2;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1070" y="170" width="100" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="legend4" value="サービス層" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffcdd2;strokeColor=#e53935;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1070" y="200" width="100" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="legend5" value="外部サービス" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fce4ec;strokeColor=#c2185b;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1070" y="230" width="100" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- データフロー説明 -->
+        <mxCell id="flow-box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fafafa;strokeColor=#bdbdbd;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="300" width="180" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-title" value="🔄 データフロー" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1095" y="305" width="110" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-desc" value="1. ユーザー操作&#xa;   ↓&#xa;2. Reactコンポーネント&#xa;   ↓&#xa;3. api.js (Axios)&#xa;   ↓ HTTP&#xa;4. Express Routes&#xa;   ↓&#xa;5. Models/Services&#xa;   ↓&#xa;6. SQLite / OpenAI" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=10;fontFamily=monospace;" vertex="1" parent="1">
+          <mxGeometry x="1070" y="330" width="160" height="160" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
